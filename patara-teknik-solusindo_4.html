@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PT. Patara Teknik Solusindo — SCADA &amp; Industrial Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-deep:#02060d;
+  --bg-panel:#071427;
+  --bg-panel-2:#0b1d38;
+  --line:#132a49;
+  --line-soft:#0d1e38;
+  --cyan:#00e5ff;
+  --blue:#3d8bff;
+  --green:#00ffb2;
+  --amber:#ffb020;
+  --red:#ff5d5d;
+  --text:#dce8f7;
+  --text-dim:#7c93b3;
+  --text-dimmer:#48607f;
+  --font-display:'Rajdhani',sans-serif;
+  --font-body:'IBM Plex Sans',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg-deep);
+  color:var(--text);
+  font-family:var(--font-body);
+  overflow-x:hidden;
+  position:relative;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.035) 1px, transparent 1px);
+  background-size:42px 42px;
+  pointer-events:none;
+  z-index:0;
+}
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background:radial-gradient(ellipse 900px 500px at 15% -5%, rgba(61,139,255,0.16), transparent 60%),
+             radial-gradient(ellipse 700px 500px at 100% 20%, rgba(0,229,255,0.10), transparent 55%),
+             radial-gradient(ellipse 900px 600px at 50% 100%, rgba(0,229,255,0.06), transparent 60%);
+  pointer-events:none;
+  z-index:0;
+}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px;position:relative;z-index:1;}
+a{color:inherit;text-decoration:none;}
+ul{list-style:none;}
+::selection{background:var(--cyan);color:#01131a;}
+
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:700;letter-spacing:.01em;}
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:12px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--cyan);
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:14px;
+}
+.eyebrow::before{
+  content:'';
+  width:7px;height:7px;border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 8px 2px var(--cyan);
+  animation:blink 1.8s infinite ease-in-out;
+}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+
+/* ===== NAV ===== */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(2,6,13,0.82);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line-soft);
+}
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 32px;max-width:1280px;margin:0 auto;
+}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-mark{
+  width:40px;height:40px;border:1px solid var(--cyan);
+  border-radius:6px;display:flex;align-items:center;justify-content:center;
+  position:relative;
+  box-shadow:0 0 14px rgba(0,229,255,0.35), inset 0 0 10px rgba(0,229,255,0.15);
+  font-family:var(--font-mono);font-weight:700;color:var(--cyan);font-size:15px;
+}
+.logo-text{display:flex;flex-direction:column;line-height:1.15;}
+.logo-text .full{font-family:var(--font-display);font-weight:700;font-size:16.5px;letter-spacing:.02em;color:var(--text);}
+.logo-text .sub{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:var(--text-dim);text-transform:uppercase;}
+
+.nav-links{display:flex;gap:2px;align-items:center;}
+.nav-links a{
+  font-family:var(--font-mono);
+  font-size:13px;letter-spacing:.04em;
+  color:var(--text-dim);
+  padding:10px 16px;
+  border-radius:6px;
+  transition:.2s;
+  position:relative;
+}
+.nav-links a:hover{color:var(--cyan);background:rgba(0,229,255,0.06);}
+.nav-links a.active{color:var(--cyan);}
+
+.nav-right{display:flex;align-items:center;gap:10px;}
+.icon-btn{
+  width:38px;height:38px;border-radius:6px;
+  border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg-panel);
+  cursor:pointer;transition:.2s;position:relative;
+  color:var(--text-dim);
+}
+.icon-btn:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 10px rgba(0,229,255,0.25);}
+.icon-btn svg{width:17px;height:17px;}
+.cart-count{
+  position:absolute;top:-6px;right:-6px;
+  background:var(--cyan);color:#01131a;
+  font-family:var(--font-mono);font-size:10px;font-weight:700;
+  width:17px;height:17px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 8px rgba(0,229,255,0.7);
+}
+.btn-quote{
+  font-family:var(--font-mono);font-size:12.5px;letter-spacing:.06em;
+  padding:10px 18px;border-radius:6px;
+  background:linear-gradient(180deg, rgba(0,229,255,0.16), rgba(0,229,255,0.04));
+  border:1px solid var(--cyan);color:var(--cyan);
+  cursor:pointer;transition:.2s;text-transform:uppercase;
+}
+.btn-quote:hover{background:var(--cyan);color:#01131a;box-shadow:0 0 20px rgba(0,229,255,0.5);}
+.menu-toggle{display:none;}
+
+/* ===== HERO ===== */
+.hero{
+  padding:168px 0 100px;position:relative;
+}
+.hero-grid{
+  display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center;
+}
+.hero-tag{
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;
+  color:var(--text-dim);text-transform:uppercase;
+  display:inline-flex;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:20px;
+  margin-bottom:24px;
+}
+.hero-tag b{color:var(--green);}
+.hero h1{
+  font-size:56px;line-height:1.04;color:var(--text);
+  text-shadow:0 0 40px rgba(61,139,255,0.25);
+}
+.hero h1 span{
+  color:var(--cyan);
+  text-shadow:0 0 22px rgba(0,229,255,0.65), 0 0 50px rgba(0,229,255,0.25);
+}
+.hero p{
+  font-size:16.5px;line-height:1.7;color:var(--text-dim);
+  max-width:520px;margin:24px 0 34px;
+}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;}
+.btn-primary{
+  font-family:var(--font-mono);font-size:13.5px;letter-spacing:.05em;text-transform:uppercase;
+  padding:15px 26px;border-radius:7px;
+  background:var(--cyan);color:#01131a;font-weight:700;
+  box-shadow:0 0 26px rgba(0,229,255,0.45);
+  border:1px solid var(--cyan);cursor:pointer;transition:.2s;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 4px 34px rgba(0,229,255,0.6);}
+.btn-ghost{
+  font-family:var(--font-mono);font-size:13.5px;letter-spacing:.05em;text-transform:uppercase;
+  padding:15px 26px;border-radius:7px;
+  background:transparent;color:var(--text);border:1px solid var(--line);
+  cursor:pointer;transition:.2s;
+}
+.btn-ghost:hover{border-color:var(--text-dim);}
+
+.hero-stats{display:flex;gap:34px;margin-top:46px;}
+.hero-stats div b{
+  display:block;font-family:var(--font-display);font-size:26px;color:var(--cyan);
+  text-shadow:0 0 16px rgba(0,229,255,0.4);
+}
+.hero-stats div span{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);letter-spacing:.08em;text-transform:uppercase;}
+
+/* HMI PANEL */
+.panel{
+  background:linear-gradient(180deg, var(--bg-panel-2), var(--bg-panel));
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:26px;
+  box-shadow:0 0 60px rgba(0,229,255,0.08), inset 0 0 40px rgba(0,229,255,0.02);
+  position:relative;
+}
+.panel-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--line-soft);
+  font-family:var(--font-mono);font-size:11.5px;color:var(--text-dim);letter-spacing:.06em;
+}
+.panel-head .live{display:flex;align-items:center;gap:7px;color:var(--green);}
+.panel-head .live .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 1.4s infinite;}
+.gauge-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;}
+.gauge{text-align:center;}
+.gauge svg{width:100%;max-width:96px;}
+.gauge .ring-bg{fill:none;stroke:var(--line);stroke-width:6;}
+.gauge .ring-fg{fill:none;stroke:var(--cyan);stroke-width:6;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--cyan));transition:stroke-dashoffset 1s ease;}
+.gauge .val{font-family:var(--font-mono);font-size:15px;fill:var(--text);}
+.gauge .lbl{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);letter-spacing:.08em;text-transform:uppercase;margin-top:6px;}
+.gauge .unit{font-family:var(--font-mono);font-size:9px;color:var(--text-dimmer);}
+
+.trend{
+  background:var(--bg-deep);border:1px solid var(--line-soft);border-radius:8px;padding:14px;
+}
+.trend-head{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10.5px;color:var(--text-dim);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em;}
+.trend svg{width:100%;height:60px;display:block;}
+
+.tag-row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
+.tag-row span{
+  font-family:var(--font-mono);font-size:10px;padding:5px 9px;border-radius:5px;
+  border:1px solid var(--line);color:var(--text-dim);letter-spacing:.04em;
+}
+.tag-row span.ok{color:var(--green);border-color:rgba(0,255,178,0.3);}
+.tag-row span.warn{color:var(--amber);border-color:rgba(255,176,32,0.3);}
+
+/* ===== TICKER ===== */
+.ticker-wrap{
+  border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);
+  background:rgba(7,20,39,0.5);overflow:hidden;padding:13px 0;
+}
+.ticker{display:flex;gap:50px;white-space:nowrap;animation:scroll-left 28s linear infinite;width:max-content;}
+.ticker span{font-family:var(--font-mono);font-size:12px;color:var(--text-dim);letter-spacing:.05em;display:flex;align-items:center;gap:9px;}
+.ticker span::before{content:'●';color:var(--cyan);font-size:8px;}
+@keyframes scroll-left{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ===== SECTION SHARED ===== */
+section{padding:110px 0;position:relative;}
+.section-head{max-width:640px;margin-bottom:56px;}
+.section-head h2{font-size:38px;color:var(--text);}
+.section-head p{color:var(--text-dim);font-size:15.5px;margin-top:14px;line-height:1.7;}
+
+/* ===== ABOUT ===== */
+.about-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:60px;align-items:start;}
+.about-copy p{color:var(--text-dim);font-size:15.5px;line-height:1.85;margin-bottom:18px;}
+.about-copy strong{color:var(--text);}
+.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:32px;}
+.mini-stats .card{
+  border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg-panel);
+}
+.mini-stats .card b{font-family:var(--font-display);font-size:30px;color:var(--cyan);text-shadow:0 0 14px rgba(0,229,255,0.35);display:block;}
+.mini-stats .card span{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);letter-spacing:.06em;text-transform:uppercase;}
+
+.pillars{display:flex;flex-direction:column;gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;}
+.pillar{
+  background:var(--bg-panel);padding:22px 24px;display:flex;gap:18px;align-items:flex-start;
+  transition:.2s;
+}
+.pillar:hover{background:var(--bg-panel-2);}
+.pillar .num{font-family:var(--font-mono);font-size:12px;color:var(--cyan);min-width:38px;padding-top:3px;}
+.pillar h4{font-size:17px;color:var(--text);margin-bottom:6px;font-weight:600;}
+.pillar p{font-size:13.5px;color:var(--text-dim);line-height:1.6;}
+
+/* ===== PRODUCTS ===== */
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:38px;}
+.filter-btn{
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;
+  padding:9px 16px;border-radius:20px;border:1px solid var(--line);
+  background:transparent;color:var(--text-dim);cursor:pointer;transition:.2s;
+}
+.filter-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+.filter-btn.active{background:var(--cyan);color:#01131a;border-color:var(--cyan);font-weight:600;}
+
+.product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.product-card{
+  background:var(--bg-panel);border:1px solid var(--line);border-radius:12px;
+  overflow:hidden;transition:.25s;display:flex;flex-direction:column;
+}
+.product-card:hover{border-color:rgba(0,229,255,0.45);transform:translateY(-4px);box-shadow:0 12px 34px rgba(0,229,255,0.12);}
+.product-thumb{
+  aspect-ratio:1.15;background:
+    radial-gradient(circle at 30% 20%, rgba(0,229,255,0.14), transparent 55%),
+    linear-gradient(160deg, var(--bg-panel-2), #050d1a);
+  display:flex;align-items:center;justify-content:center;position:relative;
+  border-bottom:1px solid var(--line-soft);
+  overflow:hidden;
+}
+.product-thumb::before{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(0,229,255,0.05) 1px, transparent 1px),
+                   linear-gradient(90deg, rgba(0,229,255,0.05) 1px, transparent 1px);
+  background-size:14px 14px;
+  mask-image:radial-gradient(circle at 50% 45%, black 60%, transparent 95%);
+}
+.product-thumb .art{width:74%;height:74%;position:relative;z-index:1;color:var(--cyan);filter:drop-shadow(0 0 12px rgba(0,229,255,0.35));transition:transform .35s ease;}
+.product-card:hover .product-thumb .art{transform:scale(1.05) translateY(-2px);}
+.product-thumb .art .glow-fill{fill:rgba(0,229,255,0.06);}
+.product-thumb .art .line{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.product-thumb .art .line-dim{fill:none;stroke:var(--text-dim);stroke-width:1.1;stroke-linecap:round;}
+.product-thumb .art .led{fill:var(--green);filter:drop-shadow(0 0 4px var(--green));}
+.product-thumb .art .led.amber{fill:var(--amber);filter:drop-shadow(0 0 4px var(--amber));}
+.product-thumb .art .accent-fill{fill:rgba(0,229,255,0.12);}
+.product-thumb .scan{
+  position:absolute;left:0;right:0;height:40%;
+  background:linear-gradient(180deg, transparent, rgba(0,229,255,0.08), transparent);
+  animation:scan-y 4s linear infinite;pointer-events:none;
+}
+@keyframes scan-y{0%{top:-40%;}100%{top:100%;}}
+.product-thumb .stock{
+  position:absolute;top:10px;left:10px;font-family:var(--font-mono);font-size:9.5px;
+  padding:3px 8px;border-radius:4px;background:rgba(0,255,178,0.1);color:var(--green);
+  border:1px solid rgba(0,255,178,0.3);letter-spacing:.04em;z-index:2;
+}
+.product-thumb .tagno{
+  position:absolute;bottom:10px;right:12px;font-family:var(--font-mono);font-size:9px;
+  color:var(--text-dimmer);letter-spacing:.06em;z-index:2;
+}
+.product-body{padding:16px 16px 18px;display:flex;flex-direction:column;flex:1;}
+.product-cat{font-family:var(--font-mono);font-size:10px;color:var(--text-dimmer);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;}
+.product-name{font-size:15.5px;font-weight:600;color:var(--text);margin-bottom:6px;line-height:1.3;}
+.product-desc{font-size:12.5px;color:var(--text-dim);line-height:1.55;margin-bottom:14px;flex:1;}
+.product-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;}
+.product-price{font-family:var(--font-mono);color:var(--cyan);font-size:14.5px;font-weight:600;}
+.product-price span{color:var(--text-dimmer);font-size:10.5px;display:block;font-weight:400;}
+.add-btn{
+  width:36px;height:36px;border-radius:7px;border:1px solid var(--cyan);
+  background:rgba(0,229,255,0.06);color:var(--cyan);cursor:pointer;transition:.2s;
+  display:flex;align-items:center;justify-content:center;
+}
+.add-btn:hover{background:var(--cyan);color:#01131a;}
+.add-btn svg{width:16px;height:16px;}
+
+/* ===== SERVICES ===== */
+.service-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+.service-card{
+  padding:28px 22px;border:1px solid var(--line);border-radius:12px;background:var(--bg-panel);
+  transition:.2s;
+}
+.service-card:hover{border-color:var(--cyan);box-shadow:0 0 24px rgba(0,229,255,0.1);}
+.service-icon{
+  width:46px;height:46px;border-radius:9px;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;margin-bottom:18px;color:var(--cyan);
+  background:rgba(0,229,255,0.05);
+}
+.service-icon svg{width:22px;height:22px;}
+.service-card h4{font-size:16.5px;margin-bottom:9px;color:var(--text);}
+.service-card p{font-size:13px;color:var(--text-dim);line-height:1.6;}
+
+/* ===== PROCESS ===== */
+.process{display:flex;border:1px solid var(--line-soft);border-radius:12px;overflow:hidden;}
+.process-step{
+  flex:1;padding:28px 22px;border-right:1px solid var(--line-soft);position:relative;
+  background:var(--bg-panel);
+}
+.process-step:last-child{border-right:none;}
+.process-step .tag-id{font-family:var(--font-mono);font-size:11px;color:var(--cyan);letter-spacing:.08em;margin-bottom:14px;display:block;}
+.process-step h4{font-size:15.5px;margin-bottom:8px;}
+.process-step p{font-size:12.5px;color:var(--text-dim);line-height:1.6;}
+
+/* ===== TESTIMONIAL / CLIENTS ===== */
+.client-strip{display:flex;justify-content:space-between;flex-wrap:wrap;gap:30px;opacity:.75;}
+.client-strip div{font-family:var(--font-mono);font-size:13px;color:var(--text-dim);letter-spacing:.08em;border:1px dashed var(--line);padding:14px 22px;border-radius:8px;}
+
+/* ===== CONTACT ===== */
+.contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:50px;}
+.contact-info .item{display:flex;gap:16px;margin-bottom:26px;}
+.contact-info .ico{
+  width:42px;height:42px;border-radius:8px;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;color:var(--cyan);flex-shrink:0;
+  background:rgba(0,229,255,0.05);
+}
+.contact-info .ico svg{width:18px;height:18px;}
+.contact-info h4{font-size:14px;color:var(--text);margin-bottom:4px;}
+.contact-info p{font-size:13px;color:var(--text-dim);line-height:1.6;}
+
+.wa-channels{margin-top:8px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg-panel);}
+.wa-channel{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 16px;border-bottom:1px solid var(--line-soft);transition:.2s;
+}
+.wa-channel:last-child{border-bottom:none;}
+.wa-channel:hover{background:var(--bg-panel-2);}
+.wa-channel-label{display:flex;align-items:center;gap:11px;}
+.wa-channel-label .wa-ico{
+  width:30px;height:30px;border-radius:7px;background:rgba(31,174,89,0.12);
+  border:1px solid rgba(31,174,89,0.35);display:flex;align-items:center;justify-content:center;
+  color:#2ecc71;flex-shrink:0;
+}
+.wa-channel-label .wa-ico svg{width:15px;height:15px;}
+.wa-channel-label span{font-size:13px;color:var(--text);font-weight:500;}
+.wa-channel-num{
+  font-family:var(--font-mono);font-size:12.5px;color:var(--cyan);
+  display:flex;align-items:center;gap:6px;white-space:nowrap;
+}
+.wa-channel-num svg{width:13px;height:13px;opacity:.7;}
+
+.form-panel{
+  background:var(--bg-panel);border:1px solid var(--line);border-radius:14px;padding:32px;
+}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.field{display:flex;flex-direction:column;gap:7px;}
+.field.full{grid-column:1/-1;}
+.field label{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);letter-spacing:.06em;text-transform:uppercase;}
+.field input,.field select,.field textarea{
+  background:var(--bg-deep);border:1px solid var(--line);border-radius:7px;
+  padding:12px 14px;color:var(--text);font-family:var(--font-body);font-size:13.5px;
+  outline:none;transition:.2s;resize:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,0.1);}
+.form-msg{
+  margin-top:14px;font-family:var(--font-mono);font-size:12.5px;color:var(--green);display:none;
+  padding:10px 14px;border:1px solid rgba(0,255,178,0.3);border-radius:7px;background:rgba(0,255,178,0.05);
+}
+.form-msg.show{display:block;}
+
+/* ===== NEWSLETTER ===== */
+.newsletter{
+  border:1px solid var(--line);border-radius:16px;
+  background:linear-gradient(120deg, rgba(0,229,255,0.07), rgba(61,139,255,0.03));
+  padding:52px 50px;display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap;
+}
+.newsletter h3{font-size:24px;margin-bottom:8px;}
+.newsletter p{color:var(--text-dim);font-size:13.5px;}
+.newsletter-form{display:flex;gap:10px;}
+.newsletter-form input{
+  background:var(--bg-deep);border:1px solid var(--line);border-radius:7px;
+  padding:13px 16px;color:var(--text);font-family:var(--font-mono);font-size:13px;width:260px;outline:none;
+}
+.newsletter-form input:focus{border-color:var(--cyan);}
+
+/* ===== FOOTER ===== */
+footer{border-top:1px solid var(--line-soft);padding:60px 0 26px;margin-top:40px;}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;margin-bottom:50px;}
+.footer-brand p{color:var(--text-dim);font-size:13px;line-height:1.7;margin-top:14px;max-width:280px;}
+.footer-col h5{font-family:var(--font-mono);font-size:11.5px;color:var(--text);letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px;}
+.footer-col a{display:block;font-size:13.5px;color:var(--text-dim);margin-bottom:11px;transition:.2s;}
+.footer-col a:hover{color:var(--cyan);}
+.footer-bottom{
+  border-top:1px solid var(--line-soft);padding-top:22px;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  font-family:var(--font-mono);font-size:11.5px;color:var(--text-dimmer);letter-spacing:.04em;
+}
+.socials{display:flex;gap:10px;}
+
+/* ===== CART DRAWER ===== */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,4,10,0.6);backdrop-filter:blur(3px);
+  z-index:200;opacity:0;pointer-events:none;transition:.3s;
+}
+.overlay.show{opacity:1;pointer-events:all;}
+.cart-drawer{
+  position:fixed;top:0;right:-420px;width:400px;height:100%;
+  background:var(--bg-panel);border-left:1px solid var(--line);z-index:201;
+  transition:right .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;
+  box-shadow:-20px 0 60px rgba(0,0,0,0.5);
+}
+.cart-drawer.show{right:0;}
+.cart-head{padding:24px;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;align-items:center;}
+.cart-head h3{font-size:18px;}
+.cart-close{cursor:pointer;color:var(--text-dim);width:22px;height:22px;}
+.cart-items{flex:1;overflow-y:auto;padding:16px 24px;}
+.cart-empty{color:var(--text-dim);font-size:13.5px;text-align:center;padding:60px 0;font-family:var(--font-mono);}
+.cart-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line-soft);align-items:center;}
+.cart-item-thumb{
+  width:52px;height:52px;border-radius:8px;background:var(--bg-deep);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--cyan);
+}
+.cart-item-thumb svg{width:22px;height:22px;}
+.cart-item-info{flex:1;}
+.cart-item-info h5{font-size:13.5px;color:var(--text);margin-bottom:4px;}
+.cart-item-info span{font-family:var(--font-mono);font-size:12px;color:var(--cyan);}
+.cart-item-remove{cursor:pointer;color:var(--text-dimmer);width:16px;height:16px;transition:.2s;}
+.cart-item-remove:hover{color:var(--red);}
+.qty-ctrl{display:flex;align-items:center;gap:8px;margin-top:6px;}
+.qty-ctrl button{
+  width:20px;height:20px;border-radius:4px;border:1px solid var(--line);background:transparent;
+  color:var(--text-dim);cursor:pointer;font-size:12px;line-height:1;
+}
+.qty-ctrl span{font-family:var(--font-mono);font-size:12px;}
+.cart-foot{padding:22px 24px;border-top:1px solid var(--line-soft);}
+.cart-total{display:flex;justify-content:space-between;margin-bottom:16px;font-family:var(--font-mono);}
+.cart-total b{color:var(--cyan);font-size:17px;}
+
+/* ===== BACK TO TOP / WHATSAPP ===== */
+.float-btns{position:fixed;bottom:26px;right:26px;z-index:90;display:flex;flex-direction:column;gap:12px;}
+.fbtn{
+  width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:.25s;box-shadow:0 6px 20px rgba(0,0,0,0.4);
+}
+.fbtn.wa{background:#1fae59;color:#fff;}
+.fbtn.wa:hover{box-shadow:0 6px 26px rgba(31,174,89,0.55);transform:translateY(-3px);}
+.fbtn.top{background:var(--bg-panel);border:1px solid var(--cyan);color:var(--cyan);opacity:0;pointer-events:none;}
+.fbtn.top.show{opacity:1;pointer-events:all;}
+.fbtn svg{width:20px;height:20px;}
+
+/* ===== REVEAL ===== */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease, transform .7s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:980px){
+  .hero-grid,.about-grid,.contact-grid{grid-template-columns:1fr;}
+  .product-grid{grid-template-columns:repeat(2,1fr);}
+  .service-grid{grid-template-columns:repeat(2,1fr);}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .process{flex-direction:column;}
+  .process-step{border-right:none;border-bottom:1px solid var(--line-soft);}
+  .nav-links{display:none;}
+  .menu-toggle{display:flex;}
+  .hero h1{font-size:40px;}
+}
+@media(max-width:600px){
+  .wrap{padding:0 20px;}
+  .product-grid{grid-template-columns:1fr;}
+  .service-grid{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  .newsletter{flex-direction:column;align-items:flex-start;}
+  .newsletter-form{width:100%;}
+  .newsletter-form input{width:100%;}
+  .cart-drawer{width:100%;right:-100%;}
+  .gauge-row{grid-template-columns:repeat(3,1fr);gap:8px;}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001s !important; transition-duration:0.001s !important;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <nav class="wrap">
+    <div class="logo">
+      <div class="logo-mark">PT</div>
+      <div class="logo-text">
+        <span class="full">PATARA TEKNIK SOLUSINDO</span>
+        <span class="sub">SCADA &amp; Automation Systems</span>
+      </div>
+    </div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" class="active" data-nav>Home</a></li>
+      <li><a href="#about" data-nav>About Us</a></li>
+      <li><a href="#products" data-nav>Products</a></li>
+      <li><a href="#services" data-nav>Services</a></li>
+      <li><a href="#contact" data-nav>Contact</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="icon-btn" id="searchToggle" title="Search products">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <div class="icon-btn" id="cartToggle" title="Cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </div>
+      <button class="btn-quote" id="quoteBtn">Request Quote</button>
+      <div class="icon-btn menu-toggle" id="menuToggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </div>
+    </div>
+  </nav>
+  <div id="searchBar" style="display:none;border-top:1px solid var(--line-soft);padding:16px 32px;">
+    <div class="wrap" style="padding:0;">
+      <input id="searchInput" type="text" placeholder="Search PLC, HMI, RTU, sensors, SCADA software..." style="width:100%;background:var(--bg-deep);border:1px solid var(--line);border-radius:8px;padding:13px 16px;color:var(--text);font-family:var(--font-mono);font-size:13.5px;outline:none;">
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="home">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="hero-tag">SYS-01 <b>●</b> INDUSTRIAL AUTOMATION INTEGRATOR — INDONESIA</div>
+      <h1>Full-Stack <span>SCADA</span> &amp; Control Systems, Engineered to Run.</h1>
+      <p>PT. Patara Teknik Solusindo supplies and integrates SCADA, PLC, HMI, and remote monitoring systems for manufacturing, water treatment, oil &amp; gas, and power industries across Indonesia — from panel to platform.</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Browse Products</button>
+        <button class="btn-ghost" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Talk to an Engineer</button>
+      </div>
+      <div class="hero-stats">
+        <div><b>14+</b><span>Years in Field</span></div>
+        <div><b>320+</b><span>Systems Deployed</span></div>
+        <div><b>99.8%</b><span>Uptime Delivered</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span>HMI-VIEW // PLANT-OVERVIEW.01</span>
+        <span class="live"><span class="dot"></span> LIVE</span>
+      </div>
+      <div class="gauge-row" id="gaugeRow">
+        <div class="gauge">
+          <svg viewBox="0 0 100 100">
+            <circle class="ring-bg" cx="50" cy="50" r="42"/>
+            <circle class="ring-fg" id="ringTemp" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264" transform="rotate(-90 50 50)"/>
+            <text x="50" y="55" text-anchor="middle" class="val" id="valTemp">--</text>
+          </svg>
+          <div class="lbl">Temp</div><div class="unit">°C</div>
+        </div>
+        <div class="gauge">
+          <svg viewBox="0 0 100 100">
+            <circle class="ring-bg" cx="50" cy="50" r="42"/>
+            <circle class="ring-fg" id="ringPress" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264" transform="rotate(-90 50 50)"/>
+            <text x="50" y="55" text-anchor="middle" class="val" id="valPress">--</text>
+          </svg>
+          <div class="lbl">Pressure</div><div class="unit">Bar</div>
+        </div>
+        <div class="gauge">
+          <svg viewBox="0 0 100 100">
+            <circle class="ring-bg" cx="50" cy="50" r="42"/>
+            <circle class="ring-fg" id="ringFlow" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264" transform="rotate(-90 50 50)"/>
+            <text x="50" y="55" text-anchor="middle" class="val" id="valFlow">--</text>
+          </svg>
+          <div class="lbl">Flow</div><div class="unit">L/min</div>
+        </div>
+      </div>
+      <div class="trend">
+        <div class="trend-head"><span>TAG: FLW-2201 TREND</span><span id="trendTime">00:00:00</span></div>
+        <svg viewBox="0 0 300 60" preserveAspectRatio="none">
+          <polyline id="trendLine" fill="none" stroke="#00e5ff" stroke-width="2" points="" style="filter:drop-shadow(0 0 4px rgba(0,229,255,0.6));"/>
+        </svg>
+      </div>
+      <div class="tag-row">
+        <span class="ok">PUMP-01 ONLINE</span>
+        <span class="ok">RTU-04 SYNCED</span>
+        <span class="warn">VLV-12 MAINT DUE</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker-wrap">
+  <div class="ticker" id="tickerRow"></div>
+</div>
+
+<!-- ================= ABOUT ================= -->
+<section id="about">
+  <div class="wrap about-grid">
+    <div class="reveal">
+      <div class="eyebrow">SYS-02 // About Us</div>
+      <h2 style="font-size:32px;margin-bottom:20px;">Engineering certainty into every process line.</h2>
+      <div class="about-copy">
+        <p><strong>PT Patara Teknik Solusindo</strong> merupakan perusahaan yang bergerak di bidang <strong>kelistrikan industri</strong> dan spesialisasi dalam solusi teknik serta layanan kelistrikan untuk berbagai sektor seperti <strong>manufaktur, pertambangan, dan komersial</strong>. Perusahaan ini dikenal unggul dalam perancangan, instalasi, pemeliharaan, serta optimalisasi sistem kelistrikan.</p>
+        <p>PT Patara Teknik Solusindo berfokus pada peningkatan <strong>efisiensi energi dan integrasi teknologi energi terbarukan</strong>, menjadikannya salah satu pemain utama dalam pengembangan solusi kelistrikan modern dan berkelanjutan di Indonesia. Tidak hanya itu, PT Patara Teknik Solusindo sangat menekankan <strong>keselamatan dan kepatuhan terhadap standar industri</strong> dalam setiap proyeknya.</p>
+      </div>
+      <div class="mini-stats">
+        <div class="card"><b>150+</b><span>Industrial Clients</span></div>
+        <div class="card"><b>24/7</b><span>Remote Monitoring Desk</span></div>
+        <div class="card"><b>8</b><span>Provinces Served</span></div>
+        <div class="card"><b>40+</b><span>Certified Engineers</span></div>
+      </div>
+    </div>
+    <div class="pillars reveal">
+      <div class="pillar">
+        <span class="num">01</span>
+        <div><h4>System Integration</h4><p>PLC, HMI, RTU and network architecture designed around your P&amp;ID, not a generic template.</p></div>
+      </div>
+      <div class="pillar">
+        <span class="num">02</span>
+        <div><h4>Panel Fabrication</h4><p>UL/IEC-referenced control panel builds, wired, tested, and tagged before they leave our workshop.</p></div>
+      </div>
+      <div class="pillar">
+        <span class="num">03</span>
+        <div><h4>Software &amp; Licensing</h4><p>SCADA platform configuration, historian setup, and licensing sized correctly for your tag count.</p></div>
+      </div>
+      <div class="pillar">
+        <span class="num">04</span>
+        <div><h4>Maintenance &amp; Support</h4><p>Scheduled preventive maintenance and a monitoring desk that calls you before the alarm does.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRODUCTS ================= -->
+<section id="products">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">SYS-03 // Product Catalog</div>
+      <h2>Hardware &amp; software for the full control stack.</h2>
+      <p>Every unit ships tested with commissioning notes. Need a spec matched to an existing panel? Send your P&amp;ID and our engineers will quote a compatible replacement.</p>
+    </div>
+    <div class="filter-row" id="filterRow">
+      <button class="filter-btn active" data-filter="all">All Products</button>
+      <button class="filter-btn" data-filter="plc">PLC &amp; Controllers</button>
+      <button class="filter-btn" data-filter="hmi">HMI Panels</button>
+      <button class="filter-btn" data-filter="rtu">RTU &amp; Gateways</button>
+      <button class="filter-btn" data-filter="sensor">Sensors</button>
+      <button class="filter-btn" data-filter="software">SCADA Software</button>
+      <button class="filter-btn" data-filter="drive">Drives &amp; Panels</button>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+</section>
+
+<!-- ================= SERVICES ================= -->
+<section id="services" style="background:var(--bg-panel);border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">SYS-04 // Services</div>
+      <h2>From site survey to steady-state operation.</h2>
+    </div>
+    <div class="service-grid">
+      <div class="service-card reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+        <h4>SCADA Integration</h4>
+        <p>End-to-end architecture linking field devices, RTUs, and your control room over a secure, documented network.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg></div>
+        <h4>Panel Fabrication</h4>
+        <p>Custom control panel builds with wire numbering, load testing, and as-built drawings on delivery.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <h4>Maintenance &amp; Support</h4>
+        <p>Preventive maintenance contracts and 24/7 remote monitoring with defined response SLAs.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/></svg></div>
+        <h4>Training &amp; Consulting</h4>
+        <p>Operator and technician training on the exact HMI and SCADA platform your team runs day to day.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROCESS ================= -->
+<section>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">SYS-05 // How We Deliver</div>
+      <h2>A commissioning path, not a black box.</h2>
+    </div>
+    <div class="process reveal">
+      <div class="process-step"><span class="tag-id">STEP-01</span><h4>Site Survey</h4><p>Field walk, existing P&amp;ID review, and network audit before any hardware is spec'd.</p></div>
+      <div class="process-step"><span class="tag-id">STEP-02</span><h4>Design &amp; Quote</h4><p>Panel drawings, tag list, and a line-item quote your procurement team can actually review.</p></div>
+      <div class="process-step"><span class="tag-id">STEP-03</span><h4>Build &amp; Configure</h4><p>Panel fabrication and SCADA/HMI configuration, factory-tested before shipment.</p></div>
+      <div class="process-step"><span class="tag-id">STEP-04</span><h4>Commission</h4><p>On-site installation, loop checks, and operator sign-off against agreed acceptance criteria.</p></div>
+      <div class="process-step"><span class="tag-id">STEP-05</span><h4>Support</h4><p>Warranty, remote monitoring, and scheduled maintenance to keep uptime where it should be.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CLIENTS ================= -->
+<section style="padding-top:0;">
+  <div class="wrap reveal">
+    <div class="eyebrow" style="margin-bottom:24px;">SYS-06 // Sectors We Serve</div>
+    <div class="client-strip">
+      <div>MANUFACTURING</div>
+      <div>MINING &amp; PERTAMBANGAN</div>
+      <div>COMMERCIAL &amp; KOMERSIAL</div>
+      <div>RENEWABLE ENERGY</div>
+      <div>POWER DISTRIBUTION</div>
+      <div>WATER &amp; WASTEWATER</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NEWSLETTER ================= -->
+<section style="padding-top:20px;">
+  <div class="wrap">
+    <div class="newsletter reveal">
+      <div>
+        <h3>Get panel &amp; SCADA notes in your inbox.</h3>
+        <p>Occasional technical notes, product updates, and maintenance reminders. No spam, unsubscribe anytime.</p>
+      </div>
+      <form class="newsletter-form" id="newsletterForm">
+        <input type="email" placeholder="engineer@company.co.id" required id="newsletterEmail">
+        <button type="submit" class="btn-primary" style="padding:13px 22px;">Subscribe</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section id="contact">
+  <div class="wrap contact-grid">
+    <div class="contact-info reveal">
+      <div class="eyebrow">SYS-07 // Contact</div>
+      <h2 style="font-size:30px;margin-bottom:28px;">Request a quote or a site visit.</h2>
+      <div class="item">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div><h4>Solusi Otomasi — Workshop &amp; Office</h4><p>Ruko Echante Business Park, Blok F3, Lengkong Kulon, Kecamatan Pagedangan, Kabupaten Tangerang, Banten 15331</p></div>
+      </div>
+      <div class="item" style="display:block;">
+        <div style="display:flex;gap:16px;margin-bottom:14px;">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.362 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></div>
+          <div><h4>WhatsApp Channels</h4><p>Reach the right desk directly — tap a number to chat.</p></div>
+        </div>
+        <div class="wa-channels">
+          <a class="wa-channel" href="https://wa.me/62817717091" target="_blank" rel="noopener">
+            <div class="wa-channel-label"><div class="wa-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 6.3A8.9 8.9 0 0012 4a8.9 8.9 0 00-7.7 13.4L3 21l3.7-1.2A8.9 8.9 0 0012 21a8.9 8.9 0 006.3-15.3zM12 19.4a7.4 7.4 0 01-3.8-1l-.3-.2-2.8.9.9-2.7-.2-.3A7.5 7.5 0 1119.5 12 7.4 7.4 0 0112 19.4zm4.1-5.6c-.2-.1-1.3-.7-1.6-.7s-.4-.1-.6.1-.7.7-.8.9-.3.2-.5.1a6.1 6.1 0 01-1.8-1.1 6.8 6.8 0 01-1.2-1.6c-.1-.2 0-.4.1-.5l.4-.4a1.6 1.6 0 00.2-.4.5.5 0 000-.4c0-.1-.6-1.4-.8-1.9s-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2c0 1.3 1 2.6 1.1 2.8s2 3 4.7 4.2a5.5 5.5 0 003.4.7c.6-.1 1.7-.7 2-1.3s.3-1.2.2-1.3-.2-.2-.4-.3z"/></svg></div><span>Project Enquiry</span></div>
+            <div class="wa-channel-num">0817 7170 91 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+          </a>
+          <a class="wa-channel" href="https://wa.me/62817717601" target="_blank" rel="noopener">
+            <div class="wa-channel-label"><div class="wa-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 6.3A8.9 8.9 0 0012 4a8.9 8.9 0 00-7.7 13.4L3 21l3.7-1.2A8.9 8.9 0 0012 21a8.9 8.9 0 006.3-15.3zM12 19.4a7.4 7.4 0 01-3.8-1l-.3-.2-2.8.9.9-2.7-.2-.3A7.5 7.5 0 1119.5 12 7.4 7.4 0 0112 19.4zm4.1-5.6c-.2-.1-1.3-.7-1.6-.7s-.4-.1-.6.1-.7.7-.8.9-.3.2-.5.1a6.1 6.1 0 01-1.8-1.1 6.8 6.8 0 01-1.2-1.6c-.1-.2 0-.4.1-.5l.4-.4a1.6 1.6 0 00.2-.4.5.5 0 000-.4c0-.1-.6-1.4-.8-1.9s-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2c0 1.3 1 2.6 1.1 2.8s2 3 4.7 4.2a5.5 5.5 0 003.4.7c.6-.1 1.7-.7 2-1.3s.3-1.2.2-1.3-.2-.2-.4-.3z"/></svg></div><span>Distributor Relation</span></div>
+            <div class="wa-channel-num">0817 7176 01 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+          </a>
+          <a class="wa-channel" href="https://wa.me/62817717597" target="_blank" rel="noopener">
+            <div class="wa-channel-label"><div class="wa-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 6.3A8.9 8.9 0 0012 4a8.9 8.9 0 00-7.7 13.4L3 21l3.7-1.2A8.9 8.9 0 0012 21a8.9 8.9 0 006.3-15.3zM12 19.4a7.4 7.4 0 01-3.8-1l-.3-.2-2.8.9.9-2.7-.2-.3A7.5 7.5 0 1119.5 12 7.4 7.4 0 0112 19.4zm4.1-5.6c-.2-.1-1.3-.7-1.6-.7s-.4-.1-.6.1-.7.7-.8.9-.3.2-.5.1a6.1 6.1 0 01-1.8-1.1 6.8 6.8 0 01-1.2-1.6c-.1-.2 0-.4.1-.5l.4-.4a1.6 1.6 0 00.2-.4.5.5 0 000-.4c0-.1-.6-1.4-.8-1.9s-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2c0 1.3 1 2.6 1.1 2.8s2 3 4.7 4.2a5.5 5.5 0 003.4.7c.6-.1 1.7-.7 2-1.3s.3-1.2.2-1.3-.2-.2-.4-.3z"/></svg></div><span>Distributor Relation</span></div>
+            <div class="wa-channel-num">0817 7175 97 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+          </a>
+          <a class="wa-channel" href="https://wa.me/62817717245" target="_blank" rel="noopener">
+            <div class="wa-channel-label"><div class="wa-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 6.3A8.9 8.9 0 0012 4a8.9 8.9 0 00-7.7 13.4L3 21l3.7-1.2A8.9 8.9 0 0012 21a8.9 8.9 0 006.3-15.3zM12 19.4a7.4 7.4 0 01-3.8-1l-.3-.2-2.8.9.9-2.7-.2-.3A7.5 7.5 0 1119.5 12 7.4 7.4 0 0112 19.4zm4.1-5.6c-.2-.1-1.3-.7-1.6-.7s-.4-.1-.6.1-.7.7-.8.9-.3.2-.5.1a6.1 6.1 0 01-1.8-1.1 6.8 6.8 0 01-1.2-1.6c-.1-.2 0-.4.1-.5l.4-.4a1.6 1.6 0 00.2-.4.5.5 0 000-.4c0-.1-.6-1.4-.8-1.9s-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2c0 1.3 1 2.6 1.1 2.8s2 3 4.7 4.2a5.5 5.5 0 003.4.7c.6-.1 1.7-.7 2-1.3s.3-1.2.2-1.3-.2-.2-.4-.3z"/></svg></div><span>Reseller</span></div>
+            <div class="wa-channel-num">0817 7172 45 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+          </a>
+          <a class="wa-channel" href="https://wa.me/628176666682" target="_blank" rel="noopener">
+            <div class="wa-channel-label"><div class="wa-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 6.3A8.9 8.9 0 0012 4a8.9 8.9 0 00-7.7 13.4L3 21l3.7-1.2A8.9 8.9 0 0012 21a8.9 8.9 0 006.3-15.3zM12 19.4a7.4 7.4 0 01-3.8-1l-.3-.2-2.8.9.9-2.7-.2-.3A7.5 7.5 0 1119.5 12 7.4 7.4 0 0112 19.4zm4.1-5.6c-.2-.1-1.3-.7-1.6-.7s-.4-.1-.6.1-.7.7-.8.9-.3.2-.5.1a6.1 6.1 0 01-1.8-1.1 6.8 6.8 0 01-1.2-1.6c-.1-.2 0-.4.1-.5l.4-.4a1.6 1.6 0 00.2-.4.5.5 0 000-.4c0-.1-.6-1.4-.8-1.9s-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2c0 1.3 1 2.6 1.1 2.8s2 3 4.7 4.2a5.5 5.5 0 003.4.7c.6-.1 1.7-.7 2-1.3s.3-1.2.2-1.3-.2-.2-.4-.3z"/></svg></div><span>Vendor Relation</span></div>
+            <div class="wa-channel-num">0817 6666 682 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+          </a>
+          <a class="wa-channel" href="https://wa.me/628111797911" target="_blank" rel="noopener">
+            <div class="wa-channel-label"><div class="wa-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 6.3A8.9 8.9 0 0012 4a8.9 8.9 0 00-7.7 13.4L3 21l3.7-1.2A8.9 8.9 0 0012 21a8.9 8.9 0 006.3-15.3zM12 19.4a7.4 7.4 0 01-3.8-1l-.3-.2-2.8.9.9-2.7-.2-.3A7.5 7.5 0 1119.5 12 7.4 7.4 0 0112 19.4zm4.1-5.6c-.2-.1-1.3-.7-1.6-.7s-.4-.1-.6.1-.7.7-.8.9-.3.2-.5.1a6.1 6.1 0 01-1.8-1.1 6.8 6.8 0 01-1.2-1.6c-.1-.2 0-.4.1-.5l.4-.4a1.6 1.6 0 00.2-.4.5.5 0 000-.4c0-.1-.6-1.4-.8-1.9s-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2c0 1.3 1 2.6 1.1 2.8s2 3 4.7 4.2a5.5 5.5 0 003.4.7c.6-.1 1.7-.7 2-1.3s.3-1.2.2-1.3-.2-.2-.4-.3z"/></svg></div><span>Tech Support</span></div>
+            <div class="wa-channel-num">08111 7979 11 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+          </a>
+        </div>
+      </div>
+      <div class="item">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M22 6l-10 7L2 6"/></svg></div>
+        <div><h4>Email</h4><p>engineering@patarateknik.co.id</p></div>
+      </div>
+      <div class="item">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div><h4>Business Hours</h4><p>Mon – Fri, 08.00 – 17.00 WIB · Monitoring desk 24/7</p></div>
+      </div>
+    </div>
+
+    <div class="form-panel reveal">
+      <form id="contactForm">
+        <div class="form-row">
+          <div class="field"><label>Full Name</label><input type="text" required placeholder="Your name"></div>
+          <div class="field"><label>Company</label><input type="text" required placeholder="Company name"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Email</label><input type="email" required placeholder="you@company.co.id"></div>
+          <div class="field"><label>Phone</label><input type="tel" required placeholder="+62"></div>
+        </div>
+        <div class="form-row">
+          <div class="field full">
+            <label>Interested In</label>
+            <select>
+              <option>System Integration</option>
+              <option>Panel Fabrication</option>
+              <option>Product Purchase</option>
+              <option>Maintenance Contract</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field full"><label>Project Details</label><textarea rows="4" required placeholder="Tell us about your plant, current system, or what you need..."></textarea></div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Send Request</button>
+        <div class="form-msg" id="formMsg">✓ Request received — an engineer will contact you within 1 business day.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">
+          <div class="logo-mark">PT</div>
+          <div class="logo-text"><span class="full">PATARA TEKNIK SOLUSINDO</span><span class="sub">SCADA &amp; Automation Systems</span></div>
+        </div>
+        <p>Indonesian SCADA and industrial automation integrator — hardware, panels, software, and support for plants that can't afford downtime.</p>
+        <div class="socials" style="margin-top:18px;">
+          <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/><path d="M22 21v-6a4 4 0 00-4-4h0a4 4 0 00-4 4v6M14 11v10"/></svg></div>
+          <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 4s-.7 2.1-2 3.4c1.6 9.4-8.4 16.7-16.9 11.9 2.5.1 5-.7 6.9-2.2-2.4-.1-4.5-1.6-5.3-3.9.9.2 1.7.1 2.5-.1-2.6-.5-4.4-2.8-4.4-5.3.7.4 1.5.6 2.4.7-2.4-1.6-3.1-4.7-1.6-7.2 2.7 3.3 6.7 5.3 11 5.5-.8-3.5 1.9-6.8 5.5-6.8 1.6 0 3.1.7 4.1 1.9 1.3-.2 2.5-.7 3.5-1.4-.4 1.3-1.3 2.4-2.4 3.1 1.1-.1 2.2-.4 3.2-.9z"/></svg></div>
+          <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 6.5h.01M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5z"/><circle cx="12" cy="12" r="4"/></svg></div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Navigate</h5>
+        <a href="#home">Home</a><a href="#about">About Us</a><a href="#products">Products</a><a href="#services">Services</a><a href="#contact">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h5>Products</h5>
+        <a href="#products" data-filter-link="plc">PLC &amp; Controllers</a>
+        <a href="#products" data-filter-link="hmi">HMI Panels</a>
+        <a href="#products" data-filter-link="rtu">RTU &amp; Gateways</a>
+        <a href="#products" data-filter-link="software">SCADA Software</a>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <a href="#about">Our Story</a><a href="#services">Services</a><a href="#contact">Careers</a><a href="#contact">Support Desk</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 PT. PATARA TEKNIK SOLUSINDO. All rights reserved.</span>
+      <span>Tangerang, Banten — Indonesia · NPWP registered</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= FLOATING BUTTONS ================= -->
+<div class="float-btns">
+  <div class="fbtn top" id="toTop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></div>
+  <a class="fbtn wa" href="https://wa.me/62817717091" target="_blank" title="Chat on WhatsApp — Project Enquiry"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 6.3A8.9 8.9 0 0012 4a8.9 8.9 0 00-7.7 13.4L3 21l3.7-1.2A8.9 8.9 0 0012 21a8.9 8.9 0 006.3-15.3zM12 19.4a7.4 7.4 0 01-3.8-1l-.3-.2-2.8.9.9-2.7-.2-.3A7.5 7.5 0 1119.5 12 7.4 7.4 0 0112 19.4zm4.1-5.6c-.2-.1-1.3-.7-1.6-.7s-.4-.1-.6.1-.7.7-.8.9-.3.2-.5.1a6.1 6.1 0 01-1.8-1.1 6.8 6.8 0 01-1.2-1.6c-.1-.2 0-.4.1-.5l.4-.4a1.6 1.6 0 00.2-.4.5.5 0 000-.4c0-.1-.6-1.4-.8-1.9s-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2c0 1.3 1 2.6 1.1 2.8s2 3 4.7 4.2a5.5 5.5 0 003.4.7c.6-.1 1.7-.7 2-1.3s.3-1.2.2-1.3-.2-.2-.4-.3z"/></svg></a>
+</div>
+
+<!-- ================= SEARCH OVERLAY RESULT (uses same product grid via filter) ================= -->
+
+<!-- ================= CART DRAWER ================= -->
+<div class="overlay" id="overlay"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-head">
+    <h3>Your Cart</h3>
+    <svg class="cart-close" id="cartClose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">Your cart is empty.<br>Browse the catalog to add equipment.</div>
+  </div>
+  <div class="cart-foot">
+    <div class="cart-total"><span>Estimated Total</span><b id="cartTotal">Rp 0</b></div>
+    <button class="btn-primary" style="width:100%;" id="checkoutBtn">Checkout Request</button>
+  </div>
+</div>
+
+<script>
+/* ===================== DATA ===================== */
+const products = [
+  {id:1,cat:'plc',name:'PATARA PLC-2100 Series',desc:'Modular controller, 32 I/O, Ethernet & RS-485, ideal for mid-size process lines.',price:8450000,stock:'IN STOCK',icon:'cpu'},
+  {id:2,cat:'plc',name:'PATARA PLC-4400X',desc:'High-speed rack controller with redundant power input for critical processes.',price:21900000,stock:'IN STOCK',icon:'cpu'},
+  {id:3,cat:'hmi',name:'VistaTouch HMI-7',desc:'7" industrial touch panel, IP65 front, native tag-linking to common SCADA drivers.',price:5200000,stock:'IN STOCK',icon:'monitor'},
+  {id:4,cat:'hmi',name:'VistaTouch HMI-12 Pro',desc:'12" widescreen HMI with multi-touch and built-in alarm history logging.',price:11750000,stock:'LOW STOCK',icon:'monitor'},
+  {id:5,cat:'rtu',name:'FieldLink RTU-800',desc:'Remote terminal unit with cellular + LoRa backhaul for unmanned sites.',price:9800000,stock:'IN STOCK',icon:'radio'},
+  {id:6,cat:'rtu',name:'FieldLink Gateway IoT-G2',desc:'Protocol gateway bridging Modbus/DNP3 field devices to cloud historians.',price:6300000,stock:'IN STOCK',icon:'radio'},
+  {id:7,cat:'sensor',name:'PressureSense PT-500',desc:'4–20mA pressure transmitter, 0–16 bar range, stainless diaphragm.',price:1450000,stock:'IN STOCK',icon:'gauge'},
+  {id:8,cat:'sensor',name:'FlowMeter EM-300',desc:'Electromagnetic flow meter for water and wastewater lines, DN50–DN300.',price:14200000,stock:'IN STOCK',icon:'gauge'},
+  {id:9,cat:'sensor',name:'ThermaProbe RTD-100',desc:'PT100 RTD temperature probe with thermowell, -50°C to 400°C range.',price:980000,stock:'IN STOCK',icon:'gauge'},
+  {id:10,cat:'software',name:'PataraView SCADA Suite',desc:'Full SCADA licensing package — up to 2,000 tags, historian & trending included.',price:32500000,stock:'LICENSE',icon:'layers'},
+  {id:11,cat:'software',name:'PataraView Lite (250 Tags)',desc:'Entry-level SCADA license for small process skids and pilot lines.',price:7900000,stock:'LICENSE',icon:'layers'},
+  {id:12,cat:'drive',name:'DriveTech VFD-15kW',desc:'Variable frequency drive, 15kW/20HP, built-in Modbus RTU communication.',price:12650000,stock:'IN STOCK',icon:'zap'},
+  {id:13,cat:'drive',name:'Control Panel Enclosure CP-600',desc:'Custom-built IP54 control cabinet, pre-wired terminal blocks, ready for PLC install.',price:18900000,stock:'BUILD-TO-ORDER',icon:'zap'},
+  {id:14,cat:'sensor',name:'LevelWave UL-200',desc:'Ultrasonic level sensor for tanks and reservoirs, non-contact 0.3–8m range.',price:3650000,stock:'IN STOCK',icon:'gauge'},
+];
+
+const icons = {
+  cpu:'<rect x="6" y="6" width="12" height="12" rx="1"/><rect x="9" y="9" width="6" height="6"/><line x1="12" y1="1" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="1" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="23" y2="12"/>',
+  monitor:'<rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/>',
+  radio:'<circle cx="12" cy="12" r="2"/><path d="M4.9 4.9a10 10 0 000 14.2M19.1 4.9a10 10 0 010 14.2M8 8a5 5 0 000 8M16 8a5 5 0 010 8"/>',
+  gauge:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M12 12l4-4"/><circle cx="12" cy="12" r="1.5"/>',
+  layers:'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'
+};
+
+function formatIDR(n){return 'Rp ' + n.toLocaleString('id-ID');}
+
+/* ===================== PRODUCT ILLUSTRATIONS (original schematic art, no stock photos) ===================== */
+const productArt = {
+  plc:`<svg class="art" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <rect class="line" x="16" y="20" width="88" height="80" rx="3"/>
+    <rect class="glow-fill" x="16" y="20" width="88" height="80" rx="3"/>
+    <line class="line-dim" x1="16" y1="34" x2="104" y2="34"/>
+    <circle class="led" cx="26" cy="27" r="2.2"/>
+    <circle class="led amber" cx="34" cy="27" r="2.2"/>
+    <circle class="line-dim" cx="42" cy="27" r="2.2" fill="none"/>
+    ${Array.from({length:7}).map((_,i)=>`<rect class="line-dim" x="${23+i*10.5}" y="42" width="7" height="14" rx="1"/>`).join('')}
+    ${Array.from({length:7}).map((_,i)=>`<line class="line-dim" x1="${26.5+i*10.5}" y1="56" x2="${26.5+i*10.5}" y2="62"/>`).join('')}
+    <rect class="line" x="20" y="68" width="80" height="24" rx="2"/>
+    <text x="60" y="83" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="currentColor">PLC-2100</text>
+    <line class="line-dim" x1="16" y1="100" x2="104" y2="100"/>
+    ${Array.from({length:5}).map((_,i)=>`<rect class="line-dim" x="${22+i*16}" y="102" width="4" height="8"/>`).join('')}
+  </svg>`,
+  hmi:`<svg class="art" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <rect class="line" x="14" y="14" width="92" height="70" rx="4"/>
+    <rect class="glow-fill" x="14" y="14" width="92" height="70" rx="4"/>
+    <rect class="line-dim" x="20" y="20" width="80" height="58" rx="2"/>
+    <path class="line" d="M26 62 L38 48 L48 56 L60 34 L72 50 L84 42 L94 46" />
+    <circle class="line-dim" cx="86" cy="30" r="8" fill="none"/>
+    <path class="line-dim" d="M86 24 A6 6 0 0 1 86 36" />
+    <circle class="led" cx="26" cy="30" r="2"/>
+    <rect class="line-dim" x="46" y="90" width="28" height="6" rx="1"/>
+    <line class="line" x1="60" y1="84" x2="60" y2="90"/>
+    <line class="line-dim" x1="30" y1="96" x2="90" y2="96"/>
+  </svg>`,
+  rtu:`<svg class="art" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <line class="line" x1="78" y1="10" x2="78" y2="34"/>
+    <circle class="led" cx="78" cy="8" r="2.4"/>
+    <path class="line-dim" d="M70 30 Q78 20 86 30"/>
+    <rect class="line" x="24" y="34" width="72" height="52" rx="4"/>
+    <rect class="glow-fill" x="24" y="34" width="72" height="52" rx="4"/>
+    <rect class="line-dim" x="32" y="42" width="30" height="16" rx="1"/>
+    <text x="47" y="53" text-anchor="middle" font-family="IBM Plex Mono" font-size="7" fill="currentColor">RTU</text>
+    <circle class="led" cx="80" cy="46" r="2.2"/>
+    <circle class="led amber" cx="80" cy="54" r="2.2"/>
+    <circle class="line-dim" cx="80" cy="62" r="2.2" fill="none"/>
+    <line class="line-dim" x1="32" y1="66" x2="62" y2="66"/>
+    <line class="line-dim" x1="32" y1="72" x2="62" y2="72"/>
+    <line class="line-dim" x1="32" y1="78" x2="62" y2="78"/>
+    <rect class="line-dim" x="30" y="86" width="8" height="10"/>
+    <rect class="line-dim" x="82" y="86" width="8" height="10"/>
+    <line class="line-dim" x1="20" y1="98" x2="100" y2="98"/>
+  </svg>`,
+  sensor:`<svg class="art" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <circle class="line" cx="60" cy="46" r="30"/>
+    <circle class="glow-fill" cx="60" cy="46" r="30"/>
+    <circle class="line-dim" cx="60" cy="46" r="22" fill="none"/>
+    <line class="line" x1="60" y1="46" x2="72" y2="34"/>
+    <circle class="led" cx="60" cy="46" r="2.4"/>
+    ${Array.from({length:8}).map((_,i)=>{const a=(i*45)*Math.PI/180;const x1=60+18*Math.cos(a),y1=46+18*Math.sin(a),x2=60+22*Math.cos(a),y2=46+22*Math.sin(a);return `<line class="line-dim" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`}).join('')}
+    <rect class="line" x="50" y="76" width="20" height="14" rx="1"/>
+    <line class="line" x1="60" y1="90" x2="60" y2="102"/>
+    <rect class="line-dim" x="42" y="102" width="36" height="8" rx="1"/>
+    <line class="line-dim" x1="34" y1="106" x2="42" y2="106"/>
+    <line class="line-dim" x1="78" y1="106" x2="86" y2="106"/>
+  </svg>`,
+  software:`<svg class="art" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <rect class="line" x="12" y="16" width="96" height="66" rx="3"/>
+    <rect class="glow-fill" x="12" y="16" width="96" height="66" rx="3"/>
+    <line class="line-dim" x1="12" y1="28" x2="108" y2="28"/>
+    <circle class="led" cx="20" cy="22" r="1.8"/>
+    <circle class="line-dim" cx="26" cy="22" r="1.8" fill="none"/>
+    <rect class="line-dim" x="20" y="34" width="34" height="24" rx="2"/>
+    <path class="line" d="M24 52 L30 44 L36 48 L42 38 L50 46"/>
+    <rect class="line-dim" x="60" y="34" width="40" height="12" rx="1"/>
+    <rect class="line-dim" x="60" y="50" width="40" height="8" rx="1"/>
+    <line class="line" x1="64" y1="40" x2="88" y2="40"/>
+    <rect class="line-dim" x="20" y="64" width="80" height="10" rx="1"/>
+    <circle class="led amber" cx="26" cy="69" r="1.8"/>
+    <text x="55" y="72" font-family="IBM Plex Mono" font-size="6.5" fill="currentColor">TAG: 1,842 ONLINE</text>
+    <line class="line-dim" x1="40" y1="88" x2="80" y2="88"/>
+    <path class="line-dim" d="M50 82 L60 96 L70 82"/>
+  </svg>`,
+  drive:`<svg class="art" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <rect class="line" x="20" y="12" width="80" height="92" rx="3"/>
+    <rect class="glow-fill" x="20" y="12" width="80" height="92" rx="3"/>
+    <line class="line" x1="20" y1="12" x2="20" y2="104"/>
+    <circle class="line-dim" cx="24" cy="58" r="1.6" fill="none"/>
+    <rect class="line-dim" x="30" y="22" width="60" height="22" rx="1"/>
+    <path class="line" d="M36 38 L42 28 L48 34 L56 24 L64 34 L72 30 L84 36"/>
+    <circle class="led" cx="34" cy="52" r="2.2"/>
+    <circle class="led amber" cx="44" cy="52" r="2.2"/>
+    <circle class="line-dim" cx="54" cy="52" r="2.2" fill="none"/>
+    <circle class="line-dim" cx="64" cy="52" r="2.2" fill="none"/>
+    <rect class="line-dim" x="30" y="62" width="60" height="18" rx="1"/>
+    <text x="60" y="74" text-anchor="middle" font-family="IBM Plex Mono" font-size="7" fill="currentColor">VFD 15kW</text>
+    ${Array.from({length:4}).map((_,i)=>`<circle class="line-dim" cx="${34+i*17}" cy="94" r="4" fill="none"/>`).join('')}
+  </svg>`
+};
+
+/* ===================== RENDER PRODUCTS ===================== */
+const grid = document.getElementById('productGrid');
+function renderProducts(list){
+  grid.innerHTML = list.map(p => `
+    <div class="product-card reveal in" data-cat="${p.cat}" data-name="${p.name.toLowerCase()}">
+      <div class="product-thumb">
+        <span class="stock">${p.stock}</span>
+        <span class="tagno">TAG-${String(p.id).padStart(3,'0')}</span>
+        <div class="scan"></div>
+        ${productArt[p.cat]}
+      </div>
+      <div class="product-body">
+        <div class="product-cat">${catLabel(p.cat)}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-foot">
+          <div class="product-price">${formatIDR(p.price)}<span>excl. installation</span></div>
+          <button class="add-btn" onclick="addToCart(${p.id})" title="Add to cart">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function catLabel(c){
+  return {plc:'PLC & Controllers',hmi:'HMI Panel',rtu:'RTU / Gateway',sensor:'Sensor',software:'SCADA Software',drive:'Drive / Panel'}[c] || c;
+}
+renderProducts(products);
+
+/* ===================== FILTER ===================== */
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    renderProducts(f==='all' ? products : products.filter(p=>p.cat===f));
+  });
+});
+document.querySelectorAll('[data-filter-link]').forEach(a=>{
+  a.addEventListener('click',(e)=>{
+    e.preventDefault();
+    const f = a.dataset.filterLink;
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active', b.dataset.filter===f));
+    renderProducts(products.filter(p=>p.cat===f));
+    document.getElementById('products').scrollIntoView({behavior:'smooth'});
+  });
+});
+
+/* ===================== SEARCH ===================== */
+const searchToggle = document.getElementById('searchToggle');
+const searchBar = document.getElementById('searchBar');
+const searchInput = document.getElementById('searchInput');
+searchToggle.addEventListener('click',()=>{
+  searchBar.style.display = searchBar.style.display === 'none' ? 'block' : 'none';
+  if(searchBar.style.display==='block') searchInput.focus();
+});
+searchInput.addEventListener('input',()=>{
+  const q = searchInput.value.toLowerCase().trim();
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active', b.dataset.filter==='all'));
+  const filtered = products.filter(p => p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+  renderProducts(q ? filtered : products);
+  if(q) document.getElementById('products').scrollIntoView({behavior:'smooth'});
+});
+
+/* ===================== CART ===================== */
+let cart = [];
+const cartDrawer = document.getElementById('cartDrawer');
+const overlay = document.getElementById('overlay');
+const cartItemsEl = document.getElementById('cartItems');
+const cartCountEl = document.getElementById('cartCount');
+const cartTotalEl = document.getElementById('cartTotal');
+
+function addToCart(id){
+  const p = products.find(x=>x.id===id);
+  const existing = cart.find(x=>x.id===id);
+  if(existing){ existing.qty++; } else { cart.push({...p, qty:1}); }
+  renderCart();
+  openCart();
+}
+function removeFromCart(id){
+  cart = cart.filter(x=>x.id!==id);
+  renderCart();
+}
+function changeQty(id, delta){
+  const item = cart.find(x=>x.id===id);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty<=0){ removeFromCart(id); return; }
+  renderCart();
+}
+function renderCart(){
+  if(cart.length===0){
+    cartItemsEl.innerHTML = '<div class="cart-empty">Your cart is empty.<br>Browse the catalog to add equipment.</div>';
+  } else {
+    cartItemsEl.innerHTML = cart.map(item=>`
+      <div class="cart-item">
+        <div class="cart-item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">${icons[item.icon]}</svg></div>
+        <div class="cart-item-info">
+          <h5>${item.name}</h5>
+          <span>${formatIDR(item.price)}</span>
+          <div class="qty-ctrl">
+            <button onclick="changeQty(${item.id},-1)">−</button>
+            <span>${item.qty}</span>
+            <button onclick="changeQty(${item.id},1)">+</button>
+          </div>
+        </div>
+        <svg class="cart-item-remove" onclick="removeFromCart(${item.id})" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </div>
+    `).join('');
+  }
+  const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const count = cart.reduce((s,i)=>s+i.qty,0);
+  cartTotalEl.textContent = formatIDR(total);
+  cartCountEl.textContent = count;
+}
+function openCart(){ cartDrawer.classList.add('show'); overlay.classList.add('show'); }
+function closeCart(){ cartDrawer.classList.remove('show'); overlay.classList.remove('show'); }
+document.getElementById('cartToggle').addEventListener('click', openCart);
+document.getElementById('cartClose').addEventListener('click', closeCart);
+overlay.addEventListener('click', closeCart);
+document.getElementById('checkoutBtn').addEventListener('click',()=>{
+  if(cart.length===0) return;
+  closeCart();
+  document.getElementById('contact').scrollIntoView({behavior:'smooth'});
+});
+document.getElementById('quoteBtn').addEventListener('click',()=>{
+  document.getElementById('contact').scrollIntoView({behavior:'smooth'});
+});
+renderCart();
+
+/* ===================== NAV ACTIVE STATE + SMOOTH SCROLL ===================== */
+document.querySelectorAll('[data-nav]').forEach(link=>{
+  link.addEventListener('click',(e)=>{
+    e.preventDefault();
+    document.querySelectorAll('[data-nav]').forEach(l=>l.classList.remove('active'));
+    link.classList.add('active');
+    document.querySelector(link.getAttribute('href')).scrollIntoView({behavior:'smooth'});
+  });
+});
+const menuToggle = document.getElementById('menuToggle');
+const navLinks = document.getElementById('navLinks');
+menuToggle.addEventListener('click',()=>{
+  navLinks.style.display = navLinks.style.display==='flex' ? 'none' : 'flex';
+  navLinks.style.cssText += 'flex-direction:column;position:fixed;top:73px;left:0;right:0;background:#071427;padding:16px;border-bottom:1px solid #132a49;z-index:99;';
+});
+
+/* ===================== FORMS ===================== */
+document.getElementById('contactForm').addEventListener('submit',(e)=>{
+  e.preventDefault();
+  document.getElementById('formMsg').classList.add('show');
+  e.target.reset();
+  setTimeout(()=>document.getElementById('formMsg').classList.remove('show'), 6000);
+});
+document.getElementById('newsletterForm').addEventListener('submit',(e)=>{
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  const original = btn.textContent;
+  btn.textContent = 'Subscribed ✓';
+  setTimeout(()=>{btn.textContent = original; e.target.reset();}, 2500);
+});
+
+/* ===================== LIVE GAUGES ===================== */
+const ranges = {
+  temp:{min:38,max:72,unit:'°C', ring:'ringTemp', val:'valTemp', circ:264},
+  press:{min:2,max:9,unit:'Bar', ring:'ringPress', val:'valPress', circ:264},
+  flow:{min:120,max:340,unit:'L/min', ring:'ringFlow', val:'valFlow', circ:264}
+};
+function rand(min,max){return Math.random()*(max-min)+min;}
+function updateGauge(key, range, maxVal){
+  const v = rand(range.min, range.max);
+  const pct = (v - range.min)/(range.max-range.min);
+  const offset = range.circ - (pct*range.circ);
+  document.getElementById(range.ring).style.strokeDashoffset = offset;
+  document.getElementById(range.val).textContent = v.toFixed(1);
+}
+function tickGauges(){
+  updateGauge('temp', ranges.temp);
+  updateGauge('press', ranges.press);
+  updateGauge('flow', ranges.flow);
+}
+tickGauges();
+setInterval(tickGauges, 2400);
+
+/* trend line */
+let trendData = Array.from({length:30}, ()=>rand(30,55));
+function drawTrend(){
+  trendData.push(rand(30,55));
+  trendData.shift();
+  const max = Math.max(...trendData), min = Math.min(...trendData);
+  const points = trendData.map((v,i)=>{
+    const x = (i/(trendData.length-1))*300;
+    const y = 55 - ((v-min)/(max-min||1))*45;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  document.getElementById('trendLine').setAttribute('points', points);
+}
+drawTrend();
+setInterval(drawTrend, 1800);
+setInterval(()=>{
+  document.getElementById('trendTime').textContent = new Date().toLocaleTimeString('en-GB');
+}, 1000);
+
+/* ===================== TICKER ===================== */
+const tickerItems = [
+  'PUMP-01 NOMINAL','RTU-04 SYNCED 06ms','TANK-A LEVEL 68%','VLV-12 SCHEDULED MAINT',
+  'PLC-2100 CPU LOAD 22%','FLOW-2201 312 L/min','ALARM QUEUE CLEAR','NETWORK LATENCY 4ms',
+  'HISTORIAN WRITE OK','BACKUP GEN STANDBY'
+];
+document.getElementById('tickerRow').innerHTML = (tickerItems.concat(tickerItems)).map(t=>`<span>${t}</span>`).join('');
+
+/* ===================== SCROLL REVEAL ===================== */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+},{threshold:0.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ===================== BACK TO TOP + NAV STATE ON SCROLL ===================== */
+const toTop = document.getElementById('toTop');
+window.addEventListener('scroll',()=>{
+  toTop.classList.toggle('show', window.scrollY > 500);
+});
+toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+</script>
+</body>
+</html>
